@@ -208,3 +208,21 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Cross-Agent Rules (Hackathon Phase II)
+
+**IMPORTANT**: All agents working on this project MUST read and follow:
+
+@AGENTS.md
+
+This file contains:
+- Spec-Driven Development workflow rules
+- Reusable Intelligence (subagents and MCP tools)
+- Phase II specific requirements
+- Technology stack compliance rules
+- Security and authentication requirements
+- Code comment standards
+- Landing page requirements
+
+**Author**: Asma Yaseen
+**Project**: Evolution of Todo - Hackathon Phase II

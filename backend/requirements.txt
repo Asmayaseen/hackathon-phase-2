@@ -1,0 +1,27 @@
+# [Task]: T100 (moved up for backend setup)
+# [Spec]: specs/001-phase-ii-web-app/spec.md
+# [Phase]: Hackathon II Phase II
+
+# FastAPI and web server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# Database (SQLModel + asyncpg for Neon PostgreSQL)
+sqlmodel==0.0.14
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+
+# Authentication and security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-dotenv==1.0.0
+
+# HTTP client
+httpx==0.26.0
+
+# Pydantic email validation
+pydantic[email]==2.5.3
+
+# CORS and middleware
+python-multipart==0.0.6

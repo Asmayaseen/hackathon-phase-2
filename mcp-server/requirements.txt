@@ -1,0 +1,18 @@
+# [Task]: T084
+# [Spec]: specs/001-phase-ii-web-app/spec.md
+# [Phase]: Hackathon II Phase II - BONUS
+
+# MCP SDK (Official)
+mcp==0.9.0
+
+# FastMCP for easier server creation
+fastmcp==0.1.0
+
+# HTTP client for backend communication
+httpx==0.26.0
+
+# JWT verification (must match backend)
+python-jose[cryptography]==3.3.0
+
+# Logging and utilities
+python-dotenv==1.0.0
