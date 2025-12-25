@@ -1,0 +1,386 @@
+openapi: 3.0.3
+info:
+  title: Phase II Todo App - Tasks API
+  description: Task CRUD operations with JWT authentication and user isolation
+  version: 1.0.0
+  contact:
+    name: Asma Yaseen
+    email: 159251930+Asmayaseen@users.noreply.github.com
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.todo-app.com
+    description: Production server (future)
+
+tags:
+  - name: Tasks
+    description: Task management operations (Create, Read, Update, Delete, Complete)
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/{user_id}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/UserIdPath'
+
+    get:
+      tags:
+        - Tasks
+      summary: List all tasks for authenticated user
+      description: |
+        Retrieve all tasks belonging to the authenticated user.
+        Supports filtering by completion status.
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-009
+        [Subagent]: agents/task-manager-agent.md
+      operationId: listTasks
+      parameters:
+        - name: completed
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filter by completion status (true/false)
+          examples:
+            all:
+              summary: All tasks
+              value: null
+            completed:
+              summary: Only completed tasks
+              value: true
+            incomplete:
+              summary: Only incomplete tasks
+              value: false
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Tasks
+      summary: Create a new task
+      description: |
+        Create a new task for the authenticated user.
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-008
+        [Subagent]: agents/task-manager-agent.md
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/{user_id}/tasks/{task_id}:
+    parameters:
+      - $ref: '#/components/parameters/UserIdPath'
+      - $ref: '#/components/parameters/TaskIdPath'
+
+    get:
+      tags:
+        - Tasks
+      summary: Get task details
+      description: |
+        Retrieve details of a specific task.
+        User can only access their own tasks.
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-015
+      operationId: getTask
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Tasks
+      summary: Update task
+      description: |
+        Update task title and/or description.
+        User can only update their own tasks.
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-010
+        [Subagent]: agents/task-manager-agent.md
+      operationId: updateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Delete task
+      description: |
+        Permanently delete a task.
+        User can only delete their own tasks.
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-011
+        [Subagent]: agents/task-manager-agent.md
+      operationId: deleteTask
+      responses:
+        '204':
+          description: Task deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/{user_id}/tasks/{task_id}/complete:
+    parameters:
+      - $ref: '#/components/parameters/UserIdPath'
+      - $ref: '#/components/parameters/TaskIdPath'
+
+    patch:
+      tags:
+        - Tasks
+      summary: Toggle task completion status
+      description: |
+        Mark task as complete or incomplete (toggle).
+
+        [Task]: T-006
+        [From]: specs/001-phase-ii-web-app/spec.md §FR-012
+        [Subagent]: agents/task-manager-agent.md
+      operationId: toggleTaskCompletion
+      responses:
+        '200':
+          description: Task completion status toggled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    UserIdPath:
+      name: user_id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: User ID (extracted from JWT token)
+      example: 123
+
+    TaskIdPath:
+      name: task_id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Task ID
+      example: 456
+
+  schemas:
+    Task:
+      type: object
+      required:
+        - id
+        - user_id
+        - title
+        - completed
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Unique task identifier
+          example: 456
+        user_id:
+          type: integer
+          description: Owner user ID
+          example: 123
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Task title
+          example: Complete Phase II hackathon
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: Optional task description
+          example: Build full-stack todo app with Next.js and FastAPI
+        completed:
+          type: boolean
+          description: Completion status
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          description: Task creation timestamp
+          example: "2025-12-25T10:30:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2025-12-25T10:30:00Z"
+
+    TaskCreate:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Task title (required)
+          example: Complete Phase II hackathon
+        description:
+          type: string
+          maxLength: 2000
+          description: Optional task description
+          example: Build full-stack todo app with Next.js and FastAPI
+
+    TaskUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Updated task title
+          example: Complete Phase II hackathon (updated)
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: Updated task description
+          example: Build full-stack todo app with bonus features
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Error message
+          example: Task not found
+
+  responses:
+    BadRequest:
+      description: Invalid request body or parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            invalidTitle:
+              summary: Title too long
+              value:
+                detail: Title must be 500 characters or less
+
+    Unauthorized:
+      description: Missing or invalid JWT token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            missingToken:
+              summary: Missing authorization header
+              value:
+                detail: Authorization header missing
+            invalidToken:
+              summary: Invalid JWT token
+              value:
+                detail: Invalid or expired token
+
+    Forbidden:
+      description: User does not own this resource
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            notOwner:
+              summary: User trying to access another user's task
+              value:
+                detail: You do not have permission to access this resource
+
+    NotFound:
+      description: Task not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            taskNotFound:
+              summary: Task ID does not exist
+              value:
+                detail: Task not found
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from /api/auth/login
